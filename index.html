@@ -81,6 +81,9 @@ select{min-width:0!important}
 #predCard .hint{font-size:15px;line-height:1.6}
 #predCard .seg button{padding:6px 11px}
 #predCard b.blue{color:#1d4ed8}
+.expl{font-size:13.5px;line-height:1.75;color:#374151}
+.expl p{margin:0 0 6px}
+.expl b{color:#1d4ed8}
 </style></head><body><div class="wrap">
 <h1>全国院校匹配工具</h1>
 <p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组；浙江 普通类第一段 18543 个专业。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。</p>
@@ -111,7 +114,6 @@ select{min-width:0!important}
   <div><label>预测全省位次</label><div class="ro big" id="weiShow">—</div></div>
   <div><label>当前总分对照 2026 年</label><div class="ro" id="scoreShow">—</div></div>
  </div>
- <p class="hint" id="predNote" style="margin:6px 0 0"></p>
 </div>
 
 <div class="card">
@@ -131,6 +133,10 @@ select{min-width:0!important}
 <div class="card" id="kOU" style="background:#f2f6ff;border-color:#c9d7f5"><b style="font-size:13.5px">先讲清计数单位：两省行数不同，不是缺数据</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">江苏按「院校专业组」投档：一个组里含多个专业、组内可调剂，整组只有一条投档线。2026 年物理类 3674 个组、覆盖 1053 所院校，历史类 1420 个组、覆盖 842 所院校，所以这里江苏列的是组，不是专业。<br>浙江按「学校+专业」投档：一个专业一条投档线，2026 年一段 18543 个专业、覆盖 1289 所院校。<br>江苏组内的专业清单已接入 2026 年招生计划：每条结果下面列出该组全部专业和计划人数，一组一条线的口径不变。<br><b>艺术类院校出现在这里，是它们在普通类批次投放的非艺术专业</b>（如中国美术学院在浙江有艺术学理论类、建筑学、风景园林、工业设计等 6 个普通类专业，凭文化分投档）。真正的艺术类专业走艺术类批次，要综合文化分与专业统考分，另有一套投档表，当前工具未接入，可用「院校类型」筛选把它们挑出来。<br><b>每条下面的「2026 组内专业 · 计划数」</b>：取自江苏招生考试网大数据中心 2026 年江苏招生计划（按院校专业组列组内专业、计划人数、学费），覆盖 1050 所、5079 个组、20352 个专业；括号内为该专业该组 2026 江苏计划人数，斜杠（如 30/21）是同名专业分两个办学地点或学费档。与省考试院投档表核对组号，5094 个组对上 5062 个（99.4%）；余下 32 个组在该站无数据（例如中国石油大学(北京)克拉玛依校区），这些行退回旧的「2025 年专业参考」（蝶变志愿，25 校）或灰字「未取到」，灰字不代表该校没有这个专业。</div></div>
 <div id="warn" class="warn" style="display:none"></div>
 <div class="card" id="kGJ" style="background:#f7f5ef;border-color:#e2d8c3"><b style="font-size:13.5px">「专业优势」里的 A+、B+ 是什么</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">每条结果里的「专业优势」，取的是该校在教育部<b>第四轮学科评估</b>（2017 年公布）中评级最高的一级学科。评估对象是<b>一级学科，不是本科专业名称</b>：比如「轻工技术与工程」，对应本科的食品、轻化、包装等专业。<br>九档按同科参评高校的排名位置划分：A+ 前 2%（或前 2 名）｜A 2%–5%｜A- 5%–10%｜B+ 10%–20%｜B 20%–30%｜B- 30%–40%｜C+ 40%–50%｜C 50%–60%｜C- 60%–70%。<br>页面上 A+ 标「前 2%」、A 标「2%–5%」、A- 标「5%–10%」，B+ 及以下只写等级、不标百分比。没有学科评估结果的，退用院校资料里的「王牌专业」或「国家特色专业」。<br>第五轮（2022 年）评估结果官方未公开，这里全部是第四轮；专业优势目前只给双一流及以上院校（157 所里 155 所有，缺海军军医大学、中国科学院大学），双非暂无。<br>来源：教育部学位与研究生教育发展中心<a href="https://www.cdgdc.edu.cn/dslxkpgjggb" target="_blank" style="color:#1d4ed8">《全国第四轮学科评估结果公布》</a>（cdgdc.edu.cn/dslxkpgjggb，本机网络打不开，需换网络或用教育部转载）；分档规则见<a href="http://www.moe.gov.cn/jyb_xwfb/s271/201712/t20171228_323245.html" target="_blank" style="color:#1d4ed8">教育部答记者问</a>。</div></div>
+<div class="card" id="explCard" style="background:#fafafa;border-color:#e5e7eb">
+ <div class="ct">说明：换算基准怎么选、位次怎么算</div>
+ <div class="expl" id="explText"></div>
+</div>
 <p class="hint" id="srcNote" style="margin:14px 0 4px"></p>
 <p class="foot" id="foot"></p>
 </div>
@@ -333,7 +339,9 @@ function render(){
   $("weiShow").textContent = s ? s.toLocaleString() : "—";
   $("scoreShow").textContent = sc ? (sc+" 分 ≈ 2026 年 "+scoreToWei(sc).toLocaleString()+" 位") : "未填";
   {
-    let note = "本模块不可填写：按「学生情况」里的学校和全年级排名，乘「换算基准」对应的 2026 年位次，再除以该校上线人数，自动算出全省位次；换学校、换基准、改排名都会重算。";
+    let note = k==="zj"
+      ? "浙江没有昆山各校的档案数据，本页改用「当前总分」按 2026 年浙江一分一段表折算全省位次；浙江按专业投档，不带选科要求。"
+      : "排名预测不可填写：按「学生情况」里的学校和全年级排名，乘「换算基准」对应的 2026 年位次，再除以该校上线人数，自动算出全省位次；换学校、换基准、改排名都会重算。";
     if(k!=="zj"){
       const ss=curSchool(), c6=ss.c600, cl=ss.line;
       if(c6!=null && cl!=null && rk){
@@ -345,7 +353,7 @@ function render(){
                        : " 你现在第 "+rk+" 名，已排在 600 分以上人数（"+c6+" 名）之外，改用「特控线上线」这个基准更准。";
       }
     }
-    $("predNote").textContent = note;
+    const et=$("explText"); if(et) et.innerHTML = "<p>"+note.replace(/\n/g,"")+"</p>";
   }
   const rows = rowsOf(), L=$("lv").value, R=$("reg").value, kw=$("kw").value.trim(), TP=$("tp").value;
   const CB = curCombo();
