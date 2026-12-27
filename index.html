@@ -77,7 +77,9 @@ select{min-width:0!important}
 <p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组；浙江 普通类第一段 18543 个专业。输入校内排名或位次，按低中高三档概率给出全国院校。</p>
 <div class="card">
  <div class="row">
-  <div><label>省份与科类</label><div class="seg" id="segK"><button data-v="js_p" class="on">江苏 物理</button><button data-v="js_h">江苏 历史</button><button data-v="zj">浙江 综合</button></div></div>
+  <div><label>省份</label><div class="seg" id="segProv"><button data-v="江苏" class="on">江苏</button><button data-v="浙江">浙江</button></div></div>
+  <div><label>学科分类（孩子选的科）</label><select id="combo" style="min-width:230px"></select></div>
+  <div id="subjModeBox"><label>选科口径</label><div class="seg" id="segSubj"><button data-v="strict" class="on">有限选</button><button data-v="mix">混选</button></div></div>
   <div><label>我知道的是</label><div class="seg" id="segM"><button data-v="rank" class="on">校内排名</button><button data-v="wei">全省位次</button><button data-v="score">高考分数</button></div></div>
  </div>
  <div class="row" id="rankBox" style="margin-top:10px">
@@ -88,9 +90,7 @@ select{min-width:0!important}
  </div>
  <p class="hint" id="schHint" style="margin:4px 0 0"></p>
  <div id="schChips" style="margin:2px 0 2px"></div>
- <div class="row" id="subjRow" style="margin-top:10px">
-  <div><label>再选科目（3+1+2 里的 2）</label><select id="subj" style="min-width:230px"></select></div>
-  <div style="flex:1 1 300px;align-self:flex-end"><span class="hint" id="subjNote"></span></div>
+ <p class="hint" id="comboNote" style="margin:6px 0 0"></p>
  </div>
  <div class="row" id="numbox" style="margin-top:10px;display:none">
   <div><label id="labN">全省位次</label><input type="number" id="val" value="20262"></div>
@@ -142,10 +142,11 @@ const ART=new Set(["中央音乐学院", "天津音乐学院", "天津美术学�
 let k="js_p", mode="rank", pf="all";
 const $=id=>document.getElementById(id);
 function seg(id,cb){$(id).addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;[...e.currentTarget.querySelectorAll("button")].forEach(b=>b.classList.remove("on"));e.target.classList.add("on");cb(e.target.dataset.v)})}
-seg("segK",v=>{k=v; fillSchools(); buildSubj(); if(mode!=="rank") return render(); render();});
+seg("segProv",v=>{ prov=v; if(v==="浙江") subjMode="strict"; buildCombos(); fillSchools(); render(); });
+$("combo").addEventListener("change",()=>{ comboV=$("combo").value; buildCombos(); fillSchools(); render(); });
+seg("segSubj",v=>{ subjMode=v; buildCombos(); render(); });
 seg("segM",v=>{mode=v; $("rankBox").style.display = v==="rank"?"flex":"none"; $("numbox").style.display = v==="rank"?"none":"flex"; $("labN").textContent = v==="wei"?"全省位次":"高考分数"; render();});
-["rank","cnt","lv","reg","kw","val","tp","subj"].forEach(id=>$(id).addEventListener("input",render));
-$("subj").addEventListener("change",render);
+["rank","cnt","lv","reg","kw","val","tp"].forEach(id=>$(id).addEventListener("input",render));
 $("school").addEventListener("change",()=>{ const s=SCHOOLS[k][+$("school").value]||{}; $("anc").value=s.a; applyAnchor(); render(); });
 $("anc").addEventListener("change",()=>{ applyAnchor(); render(); });
 function curSchool(){ return (SCHOOLS[k]||[])[+$("school").value] || {}; }
@@ -197,66 +198,44 @@ function fillSchools(){
   $("school").innerHTML = SCHOOLS[k].map((s,i)=>`<option value="${i}">${s.n}</option>`).join("");
   const s=SCHOOLS[k][0]||{}; $("anc").value=s.a; applyAnchor();
 }
-const C_P = [["化学","生物"],["化学","地理"]];
-const C_H = [["思想政治","地理"],["思想政治","生物"],["地理","生物"]];
-const SUBJ_DEF = {
- js_p: [
-  {v:"all", t:"全部"},
-  {v:"both", t:"物化生、物化地 都能报", combos:C_P, mode:"allCan"},
-  {v:"only0", t:"仅限物化生（物化地不能报）", combos:C_P, mode:"only", idx:0},
-  {v:"only1", t:"仅限物化地（物化生不能报）", combos:C_P, mode:"only", idx:1},
-  {v:"none", t:"物化生、物化地 都报不了", combos:C_P, mode:"none"},
-  {v:"reqChem", t:"必须选化学（含化学和生物）", need:["化学"]},
-  {v:"reqCB", t:"必须选化学和生物", need:["化学","生物"]},
-  {v:"reqBio", t:"必须选生物", need:["生物"]},
-  {v:"reqGeo", t:"必须选地理", need:["地理"]},
-  {v:"reqPol", t:"必须选思想政治", need:["思想政治"]},
-  {v:"free", t:"不限再选科目", free:true}
- ],
- js_h: [
-  {v:"all", t:"全部"},
-  {v:"both", t:"史政地、史政生、史地生 都能报", combos:C_H, mode:"allCan"},
-  {v:"only0", t:"仅限史政地", combos:C_H, mode:"only", idx:0},
-  {v:"only1", t:"仅限史政生", combos:C_H, mode:"only", idx:1},
-  {v:"only2", t:"仅限史地生", combos:C_H, mode:"only", idx:2},
-  {v:"none", t:"三种组合都报不了", combos:C_H, mode:"none"},
-  {v:"reqPol", t:"必须选思想政治", need:["思想政治"]},
-  {v:"reqGeo", t:"必须选地理", need:["地理"]},
-  {v:"reqBio", t:"必须选生物", need:["生物"]},
-  {v:"reqChem", t:"必须选化学", need:["化学"]},
-  {v:"free", t:"不限再选科目", free:true}
- ],
- zj: []
-};
+const COMBOS = [
+ {v:"物化生", k:"js_p", mine:["化学","生物"]},
+ {v:"物化地", k:"js_p", mine:["化学","地理"]},
+ {v:"物化政", k:"js_p", mine:["化学","思想政治"]},
+ {v:"物生地", k:"js_p", mine:["生物","地理"]},
+ {v:"物生政", k:"js_p", mine:["生物","思想政治"]},
+ {v:"物地政", k:"js_p", mine:["地理","思想政治"]},
+ {v:"史政地", k:"js_h", mine:["思想政治","地理"]},
+ {v:"史政生", k:"js_h", mine:["思想政治","生物"]},
+ {v:"史地生", k:"js_h", mine:["地理","生物"]},
+ {v:"史化生", k:"js_h", mine:["化学","生物"]},
+ {v:"史化地", k:"js_h", mine:["化学","地理"]},
+ {v:"史化政", k:"js_h", mine:["化学","思想政治"]}
+];
+let prov="江苏", comboV="物化生", subjMode="strict";
 function needOf(req){ const s=req||""; if(s.includes("不限")) return []; return ["化学","生物","地理","思想政治"].filter(x=>s.includes(x)); }
 function canReq(req, mine){ const need=needOf(req); return need.every(x=>mine.includes(x)); }
-function passSubj(req, o){
-  if(!o || o.v==="all") return true;
-  if(o.combos){
-    if(o.mode==="allCan") return o.combos.every(c=>canReq(req,c));
-    if(o.mode==="only") return canReq(req,o.combos[o.idx]) && o.combos.every((c,j)=>j===o.idx || !canReq(req,c));
-    if(o.mode==="none") return !o.combos.some(c=>canReq(req,c));
+function curCombo(){ return prov==="浙江" ? null : (COMBOS.find(c=>c.v===comboV)||COMBOS[0]); }
+function cntOf(c){ return (D[c.k]||[]).filter(r=>canReq(r[2], c.mine)).length; }
+function buildCombos(){
+  const sel=$("combo"), box=$("subjModeBox"), note=$("comboNote");
+  if(prov==="浙江"){
+    sel.innerHTML = '<option value="综合">综合（7 选 3，投档表不带选科要求）</option>';
+    if(box) box.style.display="none";
+    if(note) note.textContent="浙江投档表按专业投档，不带选科要求，所以这里只能看全部 18543 个专业；浙江考生按分数位次筛。";
+    k="zj"; return;
   }
-  if(o.mine) return canReq(req,o.mine);
-  if(o.free) return needOf(req).length===0;
-  if(o.need) return o.need.every(x=>needOf(req).includes(x));
-  return true;
-}
-function buildSubj(){
-  const row=$("subjRow"), sel=$("subj"), note=$("subjNote");
-  if(!sel) return;
-  if(k==="zj"){ if(row) row.style.display="none"; return; }
-  if(row) row.style.display="flex";
-  const kept = sel.value;
-  const rows=D[k]||[];
-  sel.innerHTML = (SUBJ_DEF[k]||[]).map(o=>{
-    const n = rows.filter(r=>passSubj(r[2], o)).length;
-    return `<option value="${o.v}">${o.t} · ${n} 组</option>`;
-  }).join("");
-  note.textContent = k==="js_p" ? "按孩子选科直接选：物化生、物化地能同报的、只有一门能报的、两门都报不了的，分开列。" +
-                                   "带「必须选」的是专业组明写了那门必选。"
-                  : "按孩子选科直接选：史政地、史政生、史地生能同报的、只有一种能报的、都报不了的，分开列。";
-  if(kept && [...sel.options].some(o=>o.value===kept)) sel.value=kept;
+  if(box) box.style.display="";
+  const list = COMBOS;
+  sel.innerHTML = list.map(c=>`<option value="${c.v}">${c.v} · 能报 ${cntOf(c)} 组</option>`).join("");
+  if(comboV && list.some(c=>c.v===comboV)) sel.value=comboV; else { comboV=list[0].v; sel.value=comboV; }
+  k = curCombo().k;
+  const c=curCombo(), n=cntOf(c), tot=(D[k]||[]).length;
+  const bs=$("segSubj") ? $("segSubj").querySelectorAll("button") : [];
+  if(bs.length===2){ bs[0].textContent = "有限选 · "+n+" 组"; bs[1].textContent = "混选 · "+tot+" 组"; }
+  if(note) note.textContent = subjMode==="strict"
+    ? "有限选：只列 "+c.v+" 这个选科能报的专业组（"+n+" 组），报不了的不出现。"
+    : "混选：不看选科要求，"+ (c.k==="js_p"?"物理类":"历史类") +"全部 "+tot+" 个专业组都列出来（含物化生、物化地各自单独能报的组）。";
 }
 function rowsOf(){
   const a = D[k];
@@ -319,15 +298,14 @@ function render(){
   else { $("warn").style.display="none"; }
   if(!s){ $("out").innerHTML=""; $("res").innerHTML=""; return; }
   const rows = rowsOf(), L=$("lv").value, R=$("reg").value, kw=$("kw").value.trim(), TP=$("tp").value;
-  const SB=$("subj") ? $("subj").value : "all";
-  const SBdef = (SUBJ_DEF[k]||[]).find(o=>o.v===SB) || null;
+  const CB = curCombo();
   const lo=[], mid=[], hi=[]; let nAll=0;
   for(const r of rows){
     if(!r.w) continue;
     if(L==="elite"){ if(r.lv==="双非") continue; } else if(L && r.lv!==L) continue;
     if(TP==="art" && !ART.has(r.n)) continue;
     if(TP==="sport" && !SP.has(r.n)) continue;
-    if(SBdef && !passSubj(r.req, SBdef)) continue;
+    if(CB && subjMode==="strict" && !canReq(r.req, CB.mine)) continue;
     if(TP==="noart" && (ART.has(r.n)||SP.has(r.n))) continue;
     if(!regOK(r.pro,R)) continue;
     if(kw && !(r.n.includes(kw)||r.m.includes(kw)||(MAJ[r.n]||[]).some(x=>x[2].includes(kw)))) continue;
@@ -362,7 +340,7 @@ function render(){
     (pf==="all"||pf==="hi" ? sec("高概率","已有余量，稳住即可",hi,"hi") : "");
   $("foot").innerHTML = "分档按 2026 投档位次除以你的位次算：0.85 到 1 为低概率，1 到 1.15 为中概率，1.15 到 3 为高概率，小于 0.85 视为够不着，未列出。江苏数据来自省考试院 2026 普通类本科批次平行志愿投档线，浙江数据来自省考试院普通类第一段平行投档分数线表，院校层次与所在地来自公开院校库。校内排名换算用两个基准：600 分以上人数对应 2026 年 600 分位次，特控线上线人数对应特控线位次（浙江用一段线）。";
 }
-fillSchools(); buildSubj();
+buildCombos(); fillSchools();
 $("rankBox").style.display="flex"; $("numbox").style.display="none";
 render();
 </script></body></html>
