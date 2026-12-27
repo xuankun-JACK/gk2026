@@ -84,6 +84,10 @@ select{min-width:0!important}
 .expl{font-size:13.5px;line-height:1.75;color:#374151}
 .expl p{margin:0 0 6px}
 .expl b{color:#1d4ed8}
+.exptbl{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:13px}
+.exptbl th,.exptbl td{border:1px solid #dfe4ea;padding:6px 8px;text-align:left;vertical-align:top}
+.exptbl th{background:#f1f3f6;font-weight:600}
+.exptbl tr.on td{background:#eef4ff;font-weight:600}
 </style></head><body><div class="wrap">
 <h1>全国院校匹配工具</h1>
 <p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。</p>
@@ -351,21 +355,32 @@ function render(){
   $("weiShow").textContent = s ? s.toLocaleString() : "—";
   $("scoreShow").textContent = sc ? (sc+" 分 ≈ 2026 年 "+scoreToWei(sc).toLocaleString()+" 位") : "未填";
   {
-    let note = k==="zj"
-      ? "浙江没有昆山各校的档案数据，本页改用「当前总分」按 2026 年浙江一分一段表折算全省位次；浙江按专业投档，不带选科要求。"
-      : "排名预测不可填写：按「学生情况」里的学校和全年级排名，乘「换算基准」对应的 2026 年位次，再除以该校上线人数，自动算出全省位次；换学校、换基准、改排名都会重算。";
+    const et=$("explText");
+    let tbl="";
+    if(k!=="zj"){
+      const ss0=curSchool(), c60=ss0.c600, cl0=ss0.line;
+      if(c60!=null && cl0!=null){
+        const lineScore = k==="js_p" ? "物理 513 分" : "历史 532 分";
+        tbl = '<table class="exptbl"><tr><th>换算基准</th><th>这条线的全省位次</th><th>'+ss0.n+' 的上线人数</th><th>这条线是什么</th></tr>'
+          + '<tr class="'+(ancV==="600"?"on":"")+'"><td>600 分以上人数</td><td>'+ANCH[k][600].toLocaleString()+'</td><td>'+c60+' 人</td><td>高考分数到 600 分及以上的全省考生，排在全省第 '+ANCH[k][600].toLocaleString()+' 名以内；'+ss0.n+' 有 '+c60+' 人考到</td></tr>'
+          + '<tr class="'+(ancV==="line"?"on":"")+'"><td>特控线上线人数</td><td>'+ANCH[k].line.toLocaleString()+'</td><td>'+cl0+' 人</td><td>官方划的特控线（'+lineScore+'），过线的全省考生排在全省第 '+ANCH[k].line.toLocaleString()+' 名以内；'+ss0.n+' 有 '+cl0+' 人过线</td></tr></table>';
+      }
+    }
+    let note = "位次 = 基准位次 × 全年级排名 ÷ 该校上线人数。考试院只公布各校「600 分以上人数」和「特控线上线人数」这两个人数，所以只能用这两条线当尺子；学校不公布每个名次对应的分数，名次只能这样换算成全省位次。";
     if(k!=="zj"){
       const ss=curSchool(), c6=ss.c600, cl=ss.line;
       if(c6!=null && cl!=null && rk){
         const otherA = ancV==="600" ? "line" : "600";
         const c2 = otherA==="600" ? c6 : cl;
         const s2 = Math.round(ANCH[k][otherA]*rk/c2);
-        note += " 另一个基准「"+(otherA==="600"?"600 分以上":"特控线上线")+"」会算成 "+s2.toLocaleString()+" 位，和当前差 "+Math.abs(s2-s).toLocaleString()+" 位——两个锚点不同（600 分以上锚全省 "+ANCH[k][600].toLocaleString()+" 位、特控线上线锚 "+ANCH[k].line.toLocaleString()+" 位），分母也不同（"+c6+" 人 / "+cl+" 人），不是算错。";
+        note += " 同一个排名，换另一个基准算出来是 "+s2.toLocaleString()+" 位，和现在差 "+Math.abs(s2-s).toLocaleString()+" 位——不是算错：两条线是两把尺子，600 分以上那条只量到全校前 "+c6+" 名（对应全省前 "+ANCH[k][600].toLocaleString()+" 位），特控线那条量到全校前 "+cl+" 名（对应全省前 "+ANCH[k].line.toLocaleString()+" 位）；尺子不同、分母不同，同一个名次占的比例就不同，换算出的位次自然差很多。";
         note += rk<=c6 ? " 你现在第 "+rk+" 名，在 600 分以上人数（"+c6+" 名）以内，用「600 分以上」这个基准更准。"
-                       : " 你现在第 "+rk+" 名，已排在 600 分以上人数（"+c6+" 名）之外，改用「特控线上线」这个基准更准。";
+                       : " 你现在第 "+rk+" 名，已经超出 600 分以上人数（"+c6+" 名），600 分以上那条尺子量不到你，要改用「特控线上线」这个基准。";
       }
+    } else {
+      note = "浙江没有昆山各校的档案数据，本页改用「当前总分」按 2026 年浙江一分一段表折算全省位次；浙江按专业投档，不带选科要求。";
     }
-    const et=$("explText"); if(et) et.innerHTML = "<p>"+note.replace(/\n/g,"")+"</p>";
+    if(et) et.innerHTML = tbl + "<p>"+note.replace(/\n/g,"")+"</p>";
   }
   const rows = rowsOf(), L=$("lv").value, R=$("reg").value, kw=$("kw").value.trim(), TP=$("tp").value;
   const CB = curCombo();
