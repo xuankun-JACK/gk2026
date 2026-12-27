@@ -79,7 +79,7 @@ select{min-width:0!important}
  <div class="row">
   <div><label>省份</label><div class="seg" id="segProv"><button data-v="江苏" class="on">江苏</button><button data-v="浙江">浙江</button></div></div>
   <div><label>学科分类（孩子选的科）</label><select id="combo" style="min-width:230px"></select></div>
-  <div id="subjModeBox"><label>选科口径</label><div class="seg" id="segSubj"><button data-v="strict" class="on">有限选</button><button data-v="mix">混选</button></div></div>
+  <div id="subjModeBox"><label>选科口径</label><div class="seg" id="segSubj"><button data-v="strict" class="on">限选</button><button data-v="mix">混选</button></div></div>
   <div><label>我知道的是</label><div class="seg" id="segM"><button data-v="rank" class="on">校内排名</button><button data-v="wei">全省位次</button><button data-v="score">高考分数</button></div></div>
  </div>
  <div class="row" id="rankBox" style="margin-top:10px">
@@ -232,9 +232,9 @@ function buildCombos(){
   k = curCombo().k;
   const c=curCombo(), n=cntOf(c), tot=(D[k]||[]).length;
   const bs=$("segSubj") ? $("segSubj").querySelectorAll("button") : [];
-  if(bs.length===2){ bs[0].textContent = "有限选 · "+n+" 组"; bs[1].textContent = "混选 · "+tot+" 组"; }
+  if(bs.length===2){ bs[0].textContent = "限选 · "+n+" 组"; bs[1].textContent = "混选 · "+tot+" 组"; }
   if(note) note.textContent = subjMode==="strict"
-    ? "有限选：只列 "+c.v+" 这个选科能报的专业组（"+n+" 组），报不了的不出现。"
+    ? "限选：只列 "+c.v+" 这个选科能报的专业组（"+n+" 组），报不了的不出现。"
     : "混选：不看选科要求，"+ (c.k==="js_p"?"物理类":"历史类") +"全部 "+tot+" 个专业组都列出来（含物化生、物化地各自单独能报的组）。";
 }
 function rowsOf(){
