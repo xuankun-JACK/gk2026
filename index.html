@@ -188,6 +188,7 @@ function duanOf(){ return D.duan[k]; }
 function scoreToWei(s){ const t=duanOf(); for(const [sc,c] of t){ if(sc<=s) return c; } return t[t.length-1][1]; }
 function weiToScore(w){ const t=duanOf(); for(const [sc,c] of t){ if(c>=w) return sc; } return t[t.length-1][0]; }
 function fillSchools(){
+  if(!window.SCHOOLS_2026){ const h=$("schHint"); if(h) h.textContent="没加载到 学校档案-昆山2026.js：请确认它和本文件放在同一个文件夹，再刷新。"; }
   $("school").innerHTML = SCHOOLS[k].map((s,i)=>`<option value="${i}">${s.n}</option>`).join("");
   const s=SCHOOLS[k][0]||{}; $("anc").value=s.a; applyAnchor();
 }
