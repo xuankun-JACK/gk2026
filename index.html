@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="院校匹配">
 <meta name="theme-color" content="#f7f8fa">
-<title>全国院校匹配工具 · 江苏浙江 2026</title>
+<title>全国院校匹配工具 · 江苏 2026</title>
 <style>
 :root{--ink:#1b1f24;--muted:#6b7280;--line:#e6e8eb;--bg:#f7f8fa;--hi:#067647;--mid:#8a5a00;--lo:#a12a22}
 *{box-sizing:border-box}
@@ -86,11 +86,11 @@ select{min-width:0!important}
 .expl b{color:#1d4ed8}
 </style></head><body><div class="wrap">
 <h1>全国院校匹配工具</h1>
-<p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组；浙江 普通类第一段 18543 个专业。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。</p>
+<p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。</p>
 <div class="card">
  <div class="ct">省份与选科</div>
  <div class="row">
-  <div><label>省份</label><div class="seg" id="segProv"><button data-v="江苏" class="on">江苏</button><button data-v="浙江">浙江</button></div></div>
+  <div><label>省份</label><div class="seg" id="segProv"><button data-v="江苏" class="on">江苏</button></div></div>
   <div><label>学科分类（孩子选的科）</label><select id="combo" style="min-width:230px"></select></div>
   <div id="subjModeBox"><label>选科口径</label><div class="seg" id="segSubj"><button data-v="strict" class="on">限选</button><button data-v="mix">混选</button></div></div>
  </div>
@@ -130,7 +130,7 @@ select{min-width:0!important}
 <div class="out" id="out"></div>
 <div class="row" id="pbar" style="margin-bottom:4px"></div>
 <div id="res"></div>
-<div class="card" id="kOU" style="background:#f2f6ff;border-color:#c9d7f5"><b style="font-size:13.5px">先讲清计数单位：两省行数不同，不是缺数据</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">江苏按「院校专业组」投档：一个组里含多个专业、组内可调剂，整组只有一条投档线。2026 年物理类 3674 个组、覆盖 1053 所院校，历史类 1420 个组、覆盖 842 所院校，所以这里江苏列的是组，不是专业。<br>浙江按「学校+专业」投档：一个专业一条投档线，2026 年一段 18543 个专业、覆盖 1289 所院校。<br>江苏组内的专业清单已接入 2026 年招生计划：每条结果下面列出该组全部专业和计划人数，一组一条线的口径不变。<br><b>艺术类院校出现在这里，是它们在普通类批次投放的非艺术专业</b>（如中国美术学院在浙江有艺术学理论类、建筑学、风景园林、工业设计等 6 个普通类专业，凭文化分投档）。真正的艺术类专业走艺术类批次，要综合文化分与专业统考分，另有一套投档表，当前工具未接入，可用「院校类型」筛选把它们挑出来。<br><b>每条下面的「2026 组内专业 · 计划数」</b>：取自江苏招生考试网大数据中心 2026 年江苏招生计划（按院校专业组列组内专业、计划人数、学费），覆盖 1050 所、5079 个组、20352 个专业；括号内为该专业该组 2026 江苏计划人数，斜杠（如 30/21）是同名专业分两个办学地点或学费档。与省考试院投档表核对组号，5094 个组对上 5062 个（99.4%）；余下 32 个组在该站无数据（例如中国石油大学(北京)克拉玛依校区），这些行退回旧的「2025 年专业参考」（蝶变志愿，25 校）或灰字「未取到」，灰字不代表该校没有这个专业。</div></div>
+<div class="card" id="kOU" style="background:#f2f6ff;border-color:#c9d7f5"><b style="font-size:13.5px">先讲清计数单位：两省行数不同，不是缺数据</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">江苏按「院校专业组」投档：一个组里含多个专业、组内可调剂，整组只有一条投档线。2026 年物理类 3674 个组、覆盖 1053 所院校，历史类 1420 个组、覆盖 842 所院校，所以这里江苏列的是组，不是专业。<br>（浙江模块暂已下线，本页只做江苏。）<br>江苏组内的专业清单已接入 2026 年招生计划：每条结果下面列出该组全部专业和计划人数，一组一条线的口径不变。<br><b>艺术类院校出现在这里，是它们在普通类批次投放的非艺术专业</b>（如中国美术学院在浙江有艺术学理论类、建筑学、风景园林、工业设计等 6 个普通类专业，凭文化分投档）。真正的艺术类专业走艺术类批次，要综合文化分与专业统考分，另有一套投档表，当前工具未接入，可用「院校类型」筛选把它们挑出来。<br><b>每条下面的「2026 组内专业 · 计划数」</b>：取自江苏招生考试网大数据中心 2026 年江苏招生计划（按院校专业组列组内专业、计划人数、学费），覆盖 1050 所、5079 个组、20352 个专业；括号内为该专业该组 2026 江苏计划人数，斜杠（如 30/21）是同名专业分两个办学地点或学费档。与省考试院投档表核对组号，5094 个组对上 5062 个（99.4%）；余下 32 个组在该站无数据（例如中国石油大学(北京)克拉玛依校区），这些行退回旧的「2025 年专业参考」（蝶变志愿，25 校）或灰字「未取到」，灰字不代表该校没有这个专业。</div></div>
 <div id="warn" class="warn" style="display:none"></div>
 <div class="card" id="kGJ" style="background:#f7f5ef;border-color:#e2d8c3"><b style="font-size:13.5px">「专业优势」里的 A+、B+ 是什么</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">每条结果里的「专业优势」，取的是该校在教育部<b>第四轮学科评估</b>（2017 年公布）中评级最高的一级学科。评估对象是<b>一级学科，不是本科专业名称</b>：比如「轻工技术与工程」，对应本科的食品、轻化、包装等专业。<br>九档按同科参评高校的排名位置划分：A+ 前 2%（或前 2 名）｜A 2%–5%｜A- 5%–10%｜B+ 10%–20%｜B 20%–30%｜B- 30%–40%｜C+ 40%–50%｜C 50%–60%｜C- 60%–70%。<br>页面上 A+ 标「前 2%」、A 标「2%–5%」、A- 标「5%–10%」，B+ 及以下只写等级、不标百分比。没有学科评估结果的，退用院校资料里的「王牌专业」或「国家特色专业」。<br>第五轮（2022 年）评估结果官方未公开，这里全部是第四轮；专业优势目前只给双一流及以上院校（157 所里 155 所有，缺海军军医大学、中国科学院大学），双非暂无。<br>来源：教育部学位与研究生教育发展中心<a href="https://www.cdgdc.edu.cn/dslxkpgjggb" target="_blank" style="color:#1d4ed8">《全国第四轮学科评估结果公布》</a>（cdgdc.edu.cn/dslxkpgjggb，本机网络打不开，需换网络或用教育部转载）；分档规则见<a href="http://www.moe.gov.cn/jyb_xwfb/s271/201712/t20171228_323245.html" target="_blank" style="color:#1d4ed8">教育部答记者问</a>。</div></div>
 <div class="card" id="explCard" style="background:#fafafa;border-color:#e5e7eb">
@@ -396,7 +396,7 @@ function render(){
     (pf==="all"||pf==="lo" ? sec("低概率","需要强化冲刺且全校拔尖",lo,"lo") : "")+
     (pf==="all"||pf==="mid" ? sec("中概率","保持现水平可及",mid,"mid") : "")+
     (pf==="all"||pf==="hi" ? sec("高概率","已有余量，稳住即可",hi,"hi") : "");
-  $("foot").innerHTML = "分档按 2026 投档位次除以你的位次算：0.85 到 1 为低概率，1 到 1.15 为中概率，1.15 到 3 为高概率，小于 0.85 视为够不着，未列出。江苏数据来自省考试院 2026 普通类本科批次平行志愿投档线，浙江数据来自省考试院普通类第一段平行投档分数线表，院校层次与所在地来自公开院校库。校内排名换算用两个基准：600 分以上人数对应 2026 年 600 分位次，特控线上线人数对应特控线位次（浙江用一段线）。";
+  $("foot").innerHTML = "分档按 2026 投档位次除以你的位次算：0.85 到 1 为低概率，1 到 1.15 为中概率，1.15 到 3 为高概率，小于 0.85 视为够不着，未列出。江苏数据来自省考试院 2026 普通类本科批次平行志愿投档线，院校层次与所在地来自公开院校库。校内排名换算用两个基准：600 分以上人数对应 2026 年 600 分位次，特控线上线人数对应特控线位次。";
 }
 buildCombos(); fillSchools();
 render();
