@@ -80,7 +80,11 @@ select{min-width:0!important}
   <div><label>省份</label><div class="seg" id="segProv"><button data-v="江苏" class="on">江苏</button><button data-v="浙江">浙江</button></div></div>
   <div><label>学科分类（孩子选的科）</label><select id="combo" style="min-width:230px"></select></div>
   <div id="subjModeBox"><label>选科口径</label><div class="seg" id="segSubj"><button data-v="strict" class="on">限选</button><button data-v="mix">混选</button></div></div>
+ </div>
+ <div class="row" style="margin-top:10px">
   <div><label>我知道的是</label><div class="seg" id="segM"><button data-v="rank" class="on">校内排名</button><button data-v="wei">全省位次</button><button data-v="score">高考分数</button></div></div>
+  <div><label>全省位次</label><input type="number" id="val" value="20262"></div>
+  <div><label>高考分数</label><input type="number" id="score" value="619"></div>
  </div>
  <div class="row" id="rankBox" style="margin-top:10px">
   <div><label>学校档案</label><select id="school" style="min-width:190px"></select></div>
@@ -91,9 +95,6 @@ select{min-width:0!important}
  <p class="hint" id="schHint" style="margin:4px 0 0"></p>
  <div id="schChips" style="margin:2px 0 2px"></div>
  <p class="hint" id="comboNote" style="margin:6px 0 0"></p>
- </div>
- <div class="row" id="numbox" style="margin-top:10px;display:none">
-  <div><label id="labN">全省位次</label><input type="number" id="val" value="20262"></div>
  </div>
  <div class="row" style="margin-top:10px">
   <div><label>院校层次</label><select id="lv"><option value="">全部</option><option value="elite">双一流及以上</option><option>985</option><option>211</option><option>双一流</option><option>双非</option></select></div>
@@ -145,7 +146,11 @@ function seg(id,cb){$(id).addEventListener("click",e=>{if(e.target.tagName!=="BU
 seg("segProv",v=>{ prov=v; if(v==="浙江") subjMode="strict"; buildCombos(); fillSchools(); render(); });
 $("combo").addEventListener("change",()=>{ comboV=$("combo").value; buildCombos(); fillSchools(); render(); });
 seg("segSubj",v=>{ subjMode=v; buildCombos(); render(); });
-seg("segM",v=>{mode=v; $("rankBox").style.display = v==="rank"?"flex":"none"; $("numbox").style.display = v==="rank"?"none":"flex"; $("labN").textContent = v==="wei"?"全省位次":"高考分数"; render();});
+function setModeUI(m){ [...$("segM").querySelectorAll("button")].forEach(b=>b.classList.toggle("on", b.dataset.v===m)); }
+seg("segM",v=>{ mode=v; setModeUI(mode); render(); });
+["rank","cnt"].forEach(id=>$(id).addEventListener("input",()=>{ if(mode!=="rank"){ mode="rank"; setModeUI(mode); } }));
+$("val").addEventListener("input",()=>{ if(mode!=="wei"){ mode="wei"; setModeUI(mode); } render(); });
+$("score").addEventListener("input",()=>{ if(mode!=="score"){ mode="score"; setModeUI(mode); } render(); });
 ["rank","cnt","lv","reg","kw","val","tp"].forEach(id=>$(id).addEventListener("input",render));
 $("school").addEventListener("change",()=>{ const s=SCHOOLS[k][+$("school").value]||{}; $("anc").value=s.a; applyAnchor(); render(); });
 $("anc").addEventListener("change",()=>{ applyAnchor(); render(); });
@@ -289,7 +294,7 @@ function render(){
       (rk>cnt? "（排名已超出该校上线人数，换算偏差会变大，建议改用位次）":"")+
       (k==="js_p"||k==="js_h" ? "。这个算式假设校内名次与全省位次在该区间近似线性，只用来看范围，不当作精确值。" : "");
   } else {
-    const v=+$("val").value||0;
+    const v = mode==="wei" ? (+$("val").value||0) : (+$("score").value||0);
     s = mode==="wei" ? v : scoreToWei(v);
     calc = mode==="wei" ? `全省位次 ${s.toLocaleString()}` : `2026 年 ${v} 分 ＝ 全省约 ${s.toLocaleString()} 位`;
   }
@@ -341,6 +346,5 @@ function render(){
   $("foot").innerHTML = "分档按 2026 投档位次除以你的位次算：0.85 到 1 为低概率，1 到 1.15 为中概率，1.15 到 3 为高概率，小于 0.85 视为够不着，未列出。江苏数据来自省考试院 2026 普通类本科批次平行志愿投档线，浙江数据来自省考试院普通类第一段平行投档分数线表，院校层次与所在地来自公开院校库。校内排名换算用两个基准：600 分以上人数对应 2026 年 600 分位次，特控线上线人数对应特控线位次（浙江用一段线）。";
 }
 buildCombos(); fillSchools();
-$("rankBox").style.display="flex"; $("numbox").style.display="none";
 render();
 </script></body></html>
