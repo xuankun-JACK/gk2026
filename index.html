@@ -88,6 +88,10 @@ select{min-width:0!important}
  </div>
  <p class="hint" id="schHint" style="margin:4px 0 0"></p>
  <div id="schChips" style="margin:2px 0 2px"></div>
+ <div class="row" id="subjRow" style="margin-top:10px">
+  <div><label>再选科目（3+1+2 里的 2）</label><select id="subj" style="min-width:230px"></select></div>
+  <div style="flex:1 1 300px;align-self:flex-end"><span class="hint" id="subjNote"></span></div>
+ </div>
  <div class="row" id="numbox" style="margin-top:10px;display:none">
   <div><label id="labN">全省位次</label><input type="number" id="val" value="20262"></div>
  </div>
@@ -138,9 +142,10 @@ const ART=new Set(["中央音乐学院", "天津音乐学院", "天津美术学�
 let k="js_p", mode="rank", pf="all";
 const $=id=>document.getElementById(id);
 function seg(id,cb){$(id).addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;[...e.currentTarget.querySelectorAll("button")].forEach(b=>b.classList.remove("on"));e.target.classList.add("on");cb(e.target.dataset.v)})}
-seg("segK",v=>{k=v; fillSchools(); if(mode!=="rank") return render(); render();});
+seg("segK",v=>{k=v; fillSchools(); buildSubj(); if(mode!=="rank") return render(); render();});
 seg("segM",v=>{mode=v; $("rankBox").style.display = v==="rank"?"flex":"none"; $("numbox").style.display = v==="rank"?"none":"flex"; $("labN").textContent = v==="wei"?"全省位次":"高考分数"; render();});
-["rank","cnt","lv","reg","kw","val","tp"].forEach(id=>$(id).addEventListener("input",render));
+["rank","cnt","lv","reg","kw","val","tp","subj"].forEach(id=>$(id).addEventListener("input",render));
+$("subj").addEventListener("change",render);
 $("school").addEventListener("change",()=>{ const s=SCHOOLS[k][+$("school").value]||{}; $("anc").value=s.a; applyAnchor(); render(); });
 $("anc").addEventListener("change",()=>{ applyAnchor(); render(); });
 function curSchool(){ return (SCHOOLS[k]||[])[+$("school").value] || {}; }
@@ -192,10 +197,63 @@ function fillSchools(){
   $("school").innerHTML = SCHOOLS[k].map((s,i)=>`<option value="${i}">${s.n}</option>`).join("");
   const s=SCHOOLS[k][0]||{}; $("anc").value=s.a; applyAnchor();
 }
+const SUBJ_DEF = {
+ js_p: [
+  {v:"all", t:"全部（物理类 3674 组）"},
+  {v:"kys", t:"物化生 能报", mine:["化学","生物"]},
+  {v:"kyd", t:"物化地 能报", mine:["化学","地理"]},
+  {v:"onlyS", t:"只有物化生能报（物化地报不了）"},
+  {v:"onlyD", t:"只有物化地能报（物化生报不了）"},
+  {v:"reqChem", t:"必须选化学（含化学和生物）", need:["化学"]},
+  {v:"reqCB", t:"必须选化学和生物", need:["化学","生物"]},
+  {v:"reqBio", t:"必须选生物", need:["生物"]},
+  {v:"reqGeo", t:"必须选地理", need:["地理"]},
+  {v:"reqPol", t:"必须选思想政治", need:["思想政治"]},
+  {v:"free", t:"不限再选科目", free:true}
+ ],
+ js_h: [
+  {v:"all", t:"全部（历史类 1420 组）"},
+  {v:"kys", t:"史政地 能报", mine:["思想政治","地理"]},
+  {v:"kyd", t:"史政生 能报", mine:["思想政治","生物"]},
+  {v:"ky3", t:"史地生 能报", mine:["地理","生物"]},
+  {v:"reqPol", t:"必须选思想政治", need:["思想政治"]},
+  {v:"reqGeo", t:"必须选地理", need:["地理"]},
+  {v:"reqBio", t:"必须选生物", need:["生物"]},
+  {v:"reqChem", t:"必须选化学", need:["化学"]},
+  {v:"free", t:"不限再选科目", free:true}
+ ],
+ zj: []
+};
+function needOf(req){ const s=req||""; if(s.includes("不限")) return []; return ["化学","生物","地理","思想政治"].filter(x=>s.includes(x)); }
+function passSubj(req, o){
+  if(!o || o.v==="all") return true;
+  const need=needOf(req);
+  if(o.mine) return need.every(x=>o.mine.includes(x));
+  if(o.v==="onlyS") return passSubj(req,{v:"x",mine:["化学","生物"]}) && !passSubj(req,{v:"x",mine:["化学","地理"]});
+  if(o.v==="onlyD") return passSubj(req,{v:"x",mine:["化学","地理"]}) && !passSubj(req,{v:"x",mine:["化学","生物"]});
+  if(o.free) return need.length===0;
+  if(o.need) return o.need.every(x=>need.includes(x));
+  return true;
+}
+function buildSubj(){
+  const row=$("subjRow"), sel=$("subj"), note=$("subjNote");
+  if(!sel) return;
+  if(k==="zj"){ if(row) row.style.display="none"; return; }
+  if(row) row.style.display="flex";
+  const rows=D[k]||[];
+  sel.innerHTML = (SUBJ_DEF[k]||[]).map(o=>{
+    const n = rows.filter(r=>passSubj(r[2], o)).length;
+    const base = o.t.replace(/（物理类 \d+ 组）|（历史类 \d+ 组）/,"").trim();
+    return `<option value="${o.v}">${base} · ${n} 组</option>`;
+  }).join("");
+  note.textContent = k==="js_p" ? "物理类看专业组的选科要求：物化生、物化地各有能报和报不了的组，按孩子选科选一项即可。"
+                  : "历史类看专业组的选科要求：史政地、史政生、史地生各有能报和报不了的组，按孩子选科选一项即可。";
+  if(sel.value) { const hit=[...sel.options].find(o=>o.value===sel.value); if(!hit) sel.value="all"; }
+}
 function rowsOf(){
   const a = D[k];
   if(k==="zj") return a.map(r=>({n:r[0], m:r[1], s:r[2], w:r[3], pro:r[4], city:r[5], lv:r[6]}));
-  return a.map(r=>({n:r[0], g:r[1], m:r[1]+"组 "+r[2], s:r[3], w:r[4], pro:r[5], city:r[6], lv:r[7]}));
+  return a.map(r=>({n:r[0], g:r[1], m:r[1]+"组 "+r[2], s:r[3], w:r[4], pro:r[5], city:r[6], lv:r[7], req:r[2]}));
 }
 
 function reqKey(req){
@@ -253,12 +311,15 @@ function render(){
   else { $("warn").style.display="none"; }
   if(!s){ $("out").innerHTML=""; $("res").innerHTML=""; return; }
   const rows = rowsOf(), L=$("lv").value, R=$("reg").value, kw=$("kw").value.trim(), TP=$("tp").value;
+  const SB=$("subj") ? $("subj").value : "all";
+  const SBdef = (SUBJ_DEF[k]||[]).find(o=>o.v===SB) || null;
   const lo=[], mid=[], hi=[]; let nAll=0;
   for(const r of rows){
     if(!r.w) continue;
     if(L==="elite"){ if(r.lv==="双非") continue; } else if(L && r.lv!==L) continue;
     if(TP==="art" && !ART.has(r.n)) continue;
     if(TP==="sport" && !SP.has(r.n)) continue;
+    if(SBdef && !passSubj(r.req, SBdef)) continue;
     if(TP==="noart" && (ART.has(r.n)||SP.has(r.n))) continue;
     if(!regOK(r.pro,R)) continue;
     if(kw && !(r.n.includes(kw)||r.m.includes(kw)||(MAJ[r.n]||[]).some(x=>x[2].includes(kw)))) continue;
@@ -293,7 +354,7 @@ function render(){
     (pf==="all"||pf==="hi" ? sec("高概率","已有余量，稳住即可",hi,"hi") : "");
   $("foot").innerHTML = "分档按 2026 投档位次除以你的位次算：0.85 到 1 为低概率，1 到 1.15 为中概率，1.15 到 3 为高概率，小于 0.85 视为够不着，未列出。江苏数据来自省考试院 2026 普通类本科批次平行志愿投档线，浙江数据来自省考试院普通类第一段平行投档分数线表，院校层次与所在地来自公开院校库。校内排名换算用两个基准：600 分以上人数对应 2026 年 600 分位次，特控线上线人数对应特控线位次（浙江用一段线）。";
 }
-fillSchools();
+fillSchools(); buildSubj();
 $("rankBox").style.display="flex"; $("numbox").style.display="none";
 render();
 </script></body></html>
