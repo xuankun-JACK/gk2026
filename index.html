@@ -121,7 +121,7 @@ select{min-width:0!important}
  <div class="row">
   <div><label>院校层次</label><select id="lv"><option value="">全部</option><option value="elite">双一流及以上</option><option>985</option><option>211</option><option>双一流</option><option>双非</option></select></div>
   <div><label>院校类型</label><select id="tp"><option value="">全部</option><option value="art">艺术类院校</option><option value="sport">体育类院校</option><option value="noart">非艺术体育类院校</option></select></div>
-  <div><label>地区</label><select id="reg"><option value="">全部</option><option value="华东">华东（沪苏浙皖闽赣鲁）</option><option>江苏</option><option>浙江</option><option>上海</option><option>北京</option><option>广东</option><option value="其他">其他</option><option value="境外">境外（海外校区）</option></select></div>
+  <div><label>地区</label><select id="reg"><option value="">全部</option><option value="华东">华东（沪苏浙皖闽赣鲁）</option><option>江苏</option><option>浙江</option><option>上海</option><option>北京</option><option>广东</option><option value="其他">其他</option><option value="境外">境外（港澳台及海外校区）</option></select></div>
   <div><label>关键词（学校或专业）</label><input type="text" id="kw" placeholder="如 计算机 / 南京"></div>
  </div>
 </div>
@@ -130,7 +130,7 @@ select{min-width:0!important}
 <div class="out" id="out"></div>
 <div class="row" id="pbar" style="margin-bottom:4px"></div>
 <div id="res"></div>
-<div class="card" id="kOU" style="background:#f2f6ff;border-color:#c9d7f5"><b style="font-size:13.5px">先讲清计数单位：两省行数不同，不是缺数据</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">江苏按「院校专业组」投档：一个组里含多个专业、组内可调剂，整组只有一条投档线。2026 年物理类 3674 个组、覆盖 1053 所院校，历史类 1420 个组、覆盖 842 所院校，所以这里江苏列的是组，不是专业。<br>（浙江模块暂已下线，本页只做江苏。）<br>江苏组内的专业清单已接入 2026 年招生计划：每条结果下面列出该组全部专业和计划人数，一组一条线的口径不变。<br><b>艺术类院校出现在这里，是它们在普通类批次投放的非艺术专业</b>（如中国美术学院在浙江有艺术学理论类、建筑学、风景园林、工业设计等 6 个普通类专业，凭文化分投档）。真正的艺术类专业走艺术类批次，要综合文化分与专业统考分，另有一套投档表，当前工具未接入，可用「院校类型」筛选把它们挑出来。<br><b>每条下面的「2026 组内专业 · 计划数」</b>：取自江苏招生考试网大数据中心 2026 年江苏招生计划（按院校专业组列组内专业、计划人数、学费），覆盖 1050 所、5079 个组、20352 个专业；括号内为该专业该组 2026 江苏计划人数，斜杠（如 30/21）是同名专业分两个办学地点或学费档。与省考试院投档表核对组号，5094 个组对上 5062 个（99.4%）；余下 32 个组在该站无数据（例如中国石油大学(北京)克拉玛依校区），这些行退回旧的「2025 年专业参考」（蝶变志愿，25 校）或灰字「未取到」，灰字不代表该校没有这个专业。<br><b>地区按实际校区算</b>：组名里带「马来西亚分校」「常州校区」「淮安校区」这类字样的，地区与城市按校区写（如厦门大学马来西亚分校归「境外 · 马来西亚」，南京医科大学常州校区归「江苏 · 常州市」），不再跟总校走；「地区」下拉新增「境外（海外校区）」一档。</div></div>
+<div class="card" id="kOU" style="background:#f2f6ff;border-color:#c9d7f5"><b style="font-size:13.5px">先讲清计数单位：两省行数不同，不是缺数据</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">江苏按「院校专业组」投档：一个组里含多个专业、组内可调剂，整组只有一条投档线。2026 年物理类 3674 个组、覆盖 1053 所院校，历史类 1420 个组、覆盖 842 所院校，所以这里江苏列的是组，不是专业。<br>（浙江模块暂已下线，本页只做江苏。）<br>江苏组内的专业清单已接入 2026 年招生计划：每条结果下面列出该组全部专业和计划人数，一组一条线的口径不变。<br><b>艺术类院校出现在这里，是它们在普通类批次投放的非艺术专业</b>（如中国美术学院在浙江有艺术学理论类、建筑学、风景园林、工业设计等 6 个普通类专业，凭文化分投档）。真正的艺术类专业走艺术类批次，要综合文化分与专业统考分，另有一套投档表，当前工具未接入，可用「院校类型」筛选把它们挑出来。<br><b>每条下面的「2026 组内专业 · 计划数」</b>：取自江苏招生考试网大数据中心 2026 年江苏招生计划（按院校专业组列组内专业、计划人数、学费），覆盖 1050 所、5079 个组、20352 个专业；括号内为该专业该组 2026 江苏计划人数，斜杠（如 30/21）是同名专业分两个办学地点或学费档。与省考试院投档表核对组号，5094 个组对上 5062 个（99.4%）；余下 32 个组在该站无数据（例如中国石油大学(北京)克拉玛依校区），这些行退回旧的「2025 年专业参考」（蝶变志愿，25 校）或灰字「未取到」，灰字不代表该校没有这个专业。<br><b>地区按实际校区算</b>：组名里带「马来西亚分校」「常州校区」「淮安校区」这类字样的，地区与城市按校区写（如厦门大学马来西亚分校归「境外 · 马来西亚」，南京医科大学常州校区归「江苏 · 常州市」），不再跟总校走；「地区」下拉新增「境外（港澳台及海外校区）」一档，包含港澳台高校（如香港珠海学院）和大陆高校的境外校区（如厦门大学马来西亚分校）。</div></div>
 <div id="warn" class="warn" style="display:none"></div>
 <div class="card" id="kGJ" style="background:#f7f5ef;border-color:#e2d8c3"><b style="font-size:13.5px">「专业优势」里的「全国前 X%」是什么</b><div style="font-size:12.5px;color:#374151;margin-top:5px;line-height:1.75">每条结果里的「专业优势」，取该校在教育部<b>第四轮学科评估</b>（2017 年公布）中评级最高的一级学科，写成「学科名（全国前 X%）」：X 是同科参评高校里排到的档位上限——前 2% 对应原来的 A+、前 5% 对应 A、前 10% 对应 A-、前 20% 对应 B+、前 30% 对应 B、前 40% 对应 B-、前 50% 对应 C+、前 60% 对应 C、前 70% 对应 C-。<br>评估对象是<b>一级学科，不是本科专业名称</b>：比如「轻工技术与工程」，对应本科的食品、轻化、包装等专业。没有学科评估结果的，退用院校资料里的「王牌专业」或「国家特色专业」。<br>第五轮（2022 年）评估结果官方未公开，这里全部是第四轮；专业优势目前只给双一流及以上院校（157 所里 155 所有，缺海军军医大学、中国科学院大学），双非暂无。<br>来源：教育部学位与研究生教育发展中心<a href="https://www.cdgdc.edu.cn/dslxkpgjggb" target="_blank" style="color:#1d4ed8">《全国第四轮学科评估结果公布》</a>（cdgdc.edu.cn/dslxkpgjggb，本机网络打不开，需换网络或用教育部转载）；分档规则见<a href="http://www.moe.gov.cn/jyb_xwfb/s271/201712/t20171228_323245.html" target="_blank" style="color:#1d4ed8">教育部答记者问</a>。</div></div>
 <div class="card" id="explCard" style="background:#fafafa;border-color:#e5e7eb">
@@ -310,10 +310,11 @@ function majHtml(r){
   const shown=hit.slice(0,8).map(x=>clean2(x[2])+(x[3]?` ${x[3]}`:"")).join("、");
   return `<div class="mj2"><span class="k">${label}</span>${shown}${hit.length>8?` 等 ${hit.length} 个`:""}</div>`;
 }
+const OVERSEA = ["香港","澳门","台湾","境外"];
 function regOK(pro, reg){
   if(!reg) return true;
-  if(reg==="境外") return pro==="境外";
-  if(reg==="其他") return !HD.includes(pro) && pro!=="境外";
+  if(reg==="境外") return OVERSEA.includes(pro);
+  if(reg==="其他") return !HD.includes(pro) && !OVERSEA.includes(pro);
   if(reg==="华东") return HD.includes(pro);
   return pro===reg;
 }
