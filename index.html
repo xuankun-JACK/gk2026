@@ -96,7 +96,7 @@ select{min-width:0!important}
 #gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:16px;letter-spacing:.5px}
 #gate button{margin-top:10px;width:100%;padding:11px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font-size:14px;cursor:pointer}
 #gate .gerr{margin:8px 0 0;color:#b42318;font-size:12.5px;min-height:16px}
-</style></head><body><div id="gate"><div class="gbox"><h2>高考志愿预选与院校匹配工具</h2><p class="gh">内部测试版 · 仅限授权用户使用</p><input id="gcode" placeholder="输入授权码" autocomplete="off" autocapitalize="characters"><button id="gbtn">进入</button><p class="gerr" id="gerr"></p></div></div>
+</style></head><body><div id="gate"><div class="gbox"><h2>高考志愿预选与院校匹配工具</h2><p class="gh">内部测试版 · 仅限授权设备访问</p><input id="gcode" placeholder="授权链接见通知" autocomplete="off" autocapitalize="characters"><button id="gbtn">进入</button><p class="gerr" id="gerr"></p></div></div>
 <div class="wrap">
 <h1>高考志愿预选与院校匹配工具</h1>
 <p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。<br>艺术类（美术与设计、音乐声乐/器乐、舞蹈、表导、播音、书法）与体育类已接入：在「考生类别」切换，填文化总分＋专业分算综合分后看范围（本科 2055 组 ＋ 专科 363 组）。</p>
@@ -729,7 +729,7 @@ function drawSchool(){
     if(P[8]) kv.push("建校 "+P[8]+" 年");
     if(kv.length) h+='<div class="mj2">'+kv.join(" ｜ ")+'</div>';
     if(P[9]) h+='<div class="mj2"><span class="k">国家特色专业：</span>'+P[9].split(";").map(x=>x.trim()).filter(x=>x&&x!=="-"&&x!=="0").slice(0,8).join("、")+'</div>';
-    if(P[11]) h+='<div class="mj2"><span class="k">简介：</span>'+P[11]+'</div>';
+    if(P[11]) h+='<div class="mj2"><span class="k">简介（院校库原文，有删节）：</span>'+P[11]+'</div>';
     if(P[10]) h+='<div class="mj2"><span class="k">官网：</span><a href="'+P[10]+'" target="_blank" rel="noopener">'+P[10]+'</a></div>';
   } else {
     h+='<div class="mj2 grey">本地院校库未收录该校（多为近两年新设或更名），下面只有投档线。</div>';
@@ -749,7 +749,32 @@ function drawSchool(){
      +[["p","物理类"],["h","历史类"]].map(a=>'<button class="lv" data-ss="'+a[0]+'" style="cursor:pointer;padding:3px 9px'+(a[0]===sSide?';background:#1b1f24;color:#fff;border-color:#1b1f24':'')+'">'+a[1]+'</button>').join("")
      +'</div>';
   const rows=(Y[String(sYear)]||{})[sSide]||[];
-  const zc=(sYear===2026&&window.ZC&&ZC[n]&&ZC[n][sSide])?ZC[n][sSide]:null;
+  const zc=(sYear===2026&&typeof ZC!=="undefined"&&ZC[n]&&ZC[n][sSide])?ZC[n][sSide]:null;
+  const ER=(G.eol&&G.eol[n])||null;
+  if(mj){
+    if(ER){
+      const want=(sSide==="p"?"物理":"历史");
+      const hitE=ER.filter(r=>r[0].includes(mj)&&r[2]===want);
+      if(hitE.length){
+        const mp={};
+        hitE.forEach(r=>{ const k=r[0]+"|"+r[1]; (mp[k]=mp[k]||[]).push(r); });
+        let eh='<div style="background:#f8fafc;border:1px solid #e6e8eb;border-radius:6px;padding:6px 8px;margin:6px 0"><div class="ln"><span class="nm">「'+mj+'」专业最低分（2024—2025）</span><span class="lv">掌上高考</span></div>';
+        Object.keys(mp).forEach(k=>{
+          const rs=mp[k].slice().sort((a,b)=>b[3]-a[3]);
+          const yy={}; rs.forEach(r=>{ yy[r[3]]=[r[4],r[5]]; });
+          const parts=[2025,2024].filter(y=>yy[y]).map(y=>y+' 年 '+yy[y][0]+' 分 / 位次 '+mm(yy[y][1]));
+          const nmE=rs[0][0], gE=(rs[0][1]||"").replace(/[（）()]/g,"");
+          eh+='<div class="mj2"><span class="k">'+(nmE.length>28?nmE.slice(0,28)+"…":nmE)+'（'+gE+' 组）</span>：'+parts.join(" ｜ ")+'</div>';
+        });
+        eh+='<div class="hint">专业级明细来自掌上高考（整理各省考试院公示的录取数据）；2026 年暂无专业级，看下面组级投档线。</div></div>';
+        rh+=eh;
+      } else {
+        rh+='<div class="hint">该校在掌上高考没有「'+mj+'」2024—2025 年'+(sSide==="p"?"物理":"历史")+'类的专业级记录，看下面组级投档线。</div>';
+      }
+    } else {
+      rh+='<div class="hint">专业级历史明细只收了双一流及以上院校，这所只有组级投档线。</div>';
+    }
+  }
   let list=rows, filtered=false;
   if(mj && zc){
     const f=rows.filter(r=>(zc[r[0]]||[]).some(x=>x.includes(mj)));
@@ -776,7 +801,7 @@ function drawSchool(){
 function doSchoolQuery(){ const q=$("sName").value.trim(); if(!q){ drawSchool(); return; } loadGKQ(()=>{ fillSList(); drawSchool(); }); }
 $("sBtn").addEventListener("click", doSchoolQuery);
 $("sName").addEventListener("focus", ()=>{ loadGKQ(()=>{ fillSList(); if($("sName").value.trim()) drawSchool(); }); }, {once:true});
-$("sName").addEventListener("input", ()=>{ sPick=null; if(window.GKQ) drawSchool(); });
+$("sName").addEventListener("input", ()=>{ sPick=null; loadGKQ(()=>{ fillSList(); drawSchool(); }); });
 $("sMaj").addEventListener("input", ()=>{ if(window.GKQ) drawSchool(); });
 seg("segMode", v=>{ mode=v; applyMode(); render(); });
 seg("segSide", v=>{ artSide=v; render(); });
@@ -799,19 +824,19 @@ applyMode();
 buildCombos(); fillSchools();
 applyMode(); render();
 
-/* 白名单门（前端门）：授权码哈希对应测试用户；加/减人改 WL 即可 */
-const WL={"dr8sd":"玄鲲","1gn2bf3":"测试用户1","1gn2bf0":"测试用户2","1gn2bf1":"测试用户3"};
-function wlHash(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h*33)^s.charCodeAt(i))>>>0; } return h.toString(36); }
+/* 白名单门：Mac 用本地文件（file:// 直接可用）；公网链接只认带 k 令牌的授权链接 */
+const WL={};  // 令牌 -> 备注（手机号后四位）；发号时由维护者生成填入
 (function(){
   const g=$("gate"), e=$("gerr");
-  let saved=""; try{ saved=localStorage.getItem("gk_wl")||""; }catch(_){}
-  if(saved && WL[saved]){ g.style.display="none"; }
-  function tryIn(){
-    const v=($("gcode").value||"").trim().toUpperCase();
-    const k=wlHash(v);
-    if(WL[k]){ try{ localStorage.setItem("gk_wl",k); }catch(_){}; g.style.display="none"; }
-    else { e.textContent="授权码不对，或未在测试名单里"; }
-  }
+  if(location.protocol==="file:"){ g.style.display="none"; return; }
+  function ok(k){ return k && Object.prototype.hasOwnProperty.call(WL,k); }
+  let saved=""; try{ saved=localStorage.getItem("gk_tk")||""; }catch(_){}
+  if(ok(saved)){ g.style.display="none"; return; }
+  const m=(location.hash||"").match(/[#&]k=([A-Za-z0-9_-]+)/);
+  if(m && ok(m[1])){ try{ localStorage.setItem("gk_tk",m[1]); }catch(_){}; g.style.display="none"; return; }
+  g.style.display="flex";
+  e.textContent="当前设备未授权：仅限拿到授权链接的手机在微信/钉钉里打开。";
+  function tryIn(){ const k=($("gcode").value||"").trim(); if(ok(k)){ try{ localStorage.setItem("gk_tk",k); }catch(_){}; g.style.display="none"; } else { e.textContent="未授权。"; } }
   $("gbtn").addEventListener("click", tryIn);
   $("gcode").addEventListener("keydown", ev=>{ if(ev.key==="Enter") tryIn(); });
 })();
