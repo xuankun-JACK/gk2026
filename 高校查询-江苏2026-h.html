@@ -31,6 +31,9 @@ td.n{white-space:nowrap}
 .big{font-size:17px;font-weight:700}
 .foot{color:var(--muted);font-size:12px;margin-top:16px;line-height:1.7}
 @media(max-width:600px){table{font-size:12px} th,td{padding:5px 4px}}
+.gkxCard h2{font-size:19px}
+.gkxCard p.hint{font-size:16.5px;line-height:1.75}
+.gkxCard p.hint b{font-size:16.5px}
 </style></head><body><div class="wrap">
 <h1>高校查询 · 江苏 2026 投档数据</h1>
 <p class="sub">按校名查一所学校的 2026 各专业组（投档分、位次、选科要求、组内专业与计划数）；按专业名查哪些学校开了这个专业。与分数预估、志愿匹配无关。</p>
@@ -91,10 +94,10 @@ function gkxHtml(name){
     if(b.jq!=null) parts.push("国家杰青 "+b.jq+" 人");
     if(parts.length) x+=`<p class="hint" style="color:#1b1f24"><b>学校简介自述（原文摘录，未标年份、可能滞后）：</b>${parts.join("｜")}</p>`;
   }
-  if(x) x=`<div class="card"><h2>核心专业与学术力量</h2>${x}<p class="hint">其余年份（2021、2023 增选、分年杰青/长江学者）没有统一公开的分校统计，未收录、不填数。</p></div>`;
+  if(x) x=`<div class="card gkxCard"><h2>核心专业与学术力量</h2>${x}<p class="hint">其余年份（2021、2023 增选、分年杰青/长江学者）没有统一公开的分校统计，未收录、不填数。</p></div>`;
   const pk=(GKX.pk||{})[name];
   if(pk && pk.length){
-    x+=`<div class="card"><h2>校友口碑（网评摘句，非官方）</h2>`+pk.map(q=>`<p class="hint" style="color:#1b1f24;margin:6px 0">「${esc(q[0])}」<br><span class="grey">— ${esc(q[1])} <a href="${esc(q[2])}" target="_blank" rel="noopener">原文</a></span></p>`).join("")+`</div>`;
+    x+=`<div class="card gkxCard"><h2>校友口碑（网评摘句，非官方）</h2>`+pk.map(q=>`<p class="hint" style="color:#1b1f24;margin:6px 0">「${esc(q[0])}」<br><span class="grey">— ${esc(q[1])} <a href="${esc(q[2])}" target="_blank" rel="noopener">原文</a></span></p>`).join("")+`</div>`;
   }
   return x;
 }
