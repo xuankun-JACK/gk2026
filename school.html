@@ -110,8 +110,50 @@ function renderSchool(name){
       mj.map(x=>`<tr><td class="n">${esc(x[0])}</td><td class="n">${esc(x[1])}</td><td>${esc(x[2])}</td><td class="n">${x[3]}</td><td class="n">${x[4]}</td></tr>`).join("")+`</tbody></table>`;
   }
   if(!p.length&&!hh.length&&!any&&!(mj&&mj.length)) h+=`<p class="hint">该校在 2026 江苏普通类、艺体类投档表和 2025 专业录取分里都没有记录。</p>`;
-  h+=`</div>`;
+  h+=`</div><div id="gkqBox"></div>`;
   $("out").innerHTML=h; $("out").scrollIntoView({behavior:"smooth",block:"start"});
+  loadGKQ(()=>renderGKQ(name));
+}
+function loadGKQ(cb){
+  if(window.GKQ){ cb(); return; }
+  if(window.__gkqWait){ window.__gkqWait.push(cb); return; }
+  window.__gkqWait=[cb];
+  const sc=document.createElement("script");
+  sc.src="高校档案-江苏2023-2026.js";
+  sc.onload=()=>{ const w=window.__gkqWait||[]; window.__gkqWait=null; w.forEach(f=>{try{f()}catch(e){}}); };
+  sc.onerror=()=>{ const b=$("gkqBox"); if(b) b.innerHTML='<div class="card"><p class="hint">未找到同目录的《高校档案-江苏2023-2026.js》：把两个文件放同一文件夹，就能显示学校基本盘、近三年投档线、就业与专业最低分。</p></div>'; };
+  document.head.appendChild(sc);
+}
+function renderGKQ(name){
+  const G=window.GKQ, box=$("gkqBox"); if(!G||!box) return;
+  let h="";
+  const pf=(G.prof||{})[name];
+  if(pf){
+    const [prov,city,typ,lv,kind,by,lx,bs,crt,feat,web,intro]=pf;
+    h+=`<div class="card"><h2>学校基本盘 <span class="grey">（院校库原文，有删节）</span></h2>
+    <table><tbody>
+    <tr><th>所在地</th><td>${esc(prov)} · ${esc(city)}</td><th>类型 / 层次</th><td>${esc(typ||"—")}${lv?" · "+esc(lv):""}</td></tr>
+    <tr><th>办学</th><td>${esc(kind||"—")}</td><th>保研率</th><td>${esc(by||"—")}</td></tr>
+    <tr><th>硕士点 / 博士点</th><td>${esc(lx||"—")} / ${esc(bs||"—")}</td><th>建校</th><td>${esc(crt||"—")}</td></tr>
+    </tbody></table>
+    ${feat?`<p class="hint">特色专业：${esc(feat.replace(/;+$/,"").split(";").join("、"))}</p>`:""}
+    ${web?`<p class="hint">官网：<a href="${esc(web)}" target="_blank" rel="noopener">${esc(web)}</a></p>`:""}
+    ${intro?`<p class="hint">${esc(intro)}</p>`:""}</div>`;
+  } else h+=`<div class="card"><p class="hint">院校库未收录这所学校的基本盘（保研率、简介等），下面只有投档数据。</p></div>`;
+  const hs=(G.hist||{})[name], yrs=(G.years||[]).slice().reverse();
+  let hrows="";
+  if(hs) yrs.forEach(y=>{ const d=hs[y]||{}; (d.p||[]).forEach(r=>{ hrows+=`<tr><td class="n">${y}</td><td class="n">物理</td><td class="n">${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`; });
+    (d.h||[]).forEach(r=>{ hrows+=`<tr><td class="n">${y}</td><td class="n">历史</td><td class="n">${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`; }); });
+  if(hrows) h+=`<div class="card"><h2>近三年（2024—2026）组级投档线</h2><table><thead><tr><th>年份</th><th>科类</th><th>专业组</th><th>选科要求</th><th>投档分</th><th>位次</th></tr></thead><tbody>${hrows}</tbody></table></div>`;
+  const jb=(G.job||{})[name];
+  if(jb && (jb[0]||jb[1])) h+=`<div class="card"><h2>就业（《毕业生就业质量年度报告》，${esc(jb[2]||"—")}）</h2><p class="hint">就业率 ${esc(jb[0]||"—")}；深造率 ${esc(jb[1]||"—")}</p></div>`;
+  const eo=(G.eol||{})[name];
+  if(eo && eo.length){
+    const rows=eo.slice().sort((a,b)=>b[3]-a[3]||b[4]-a[4]).slice(0,120);
+    h+=`<div class="card"><h2>专业最低分（2024—2025，${eo.length} 条${eo.length>120?"，按分数取前 120":""}）</h2><table><thead><tr><th>专业</th><th>专业组</th><th>科类</th><th>年份</th><th>最低分</th><th>位次</th></tr></thead><tbody>`+
+      rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]}</td></tr>`).join("")+`</tbody></table></div>`;
+  }
+  box.innerHTML=h;
 }
 let tmr=0;
 function search(){
@@ -146,6 +188,6 @@ function search(){
   } else sugM.innerHTML="";
 }
 $("q").addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(search,150); });
-$("foot").textContent="数据：2026 江苏普通类（物理 3674 组 / 历史 1420 组）、艺术类 7 类与体育类（本科 2055 组 + 专科 363 组）投档线；组内专业与计划数来自 2026 年招生计划；2025 专业录取分来自本地院校库。源文件同《高考志愿预选与院校匹配工具》。";
+$("foot").textContent="数据：2026 江苏普通类（物理 3674 组 / 历史 1420 组）、艺术类 7 类与体育类（本科 2055 组 + 专科 363 组）投档线；组内专业与计划数来自 2026 年招生计划；2024—2025 组级投档线、学校基本盘、就业与专业最低分来自同目录《高校档案-江苏2023-2026.js》（与《高考志愿预选与院校匹配工具》内嵌数据同一来源）。";
 
 </script></body></html>
