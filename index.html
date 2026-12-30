@@ -89,15 +89,7 @@ select{min-width:0!important}
 .exptbl th{background:#f1f3f6;font-weight:600}
 .exptbl tr.on td{background:#eef4ff;font-weight:600}
 
-#gate{position:fixed;inset:0;z-index:9999;background:#f7f8fa;display:flex;align-items:center;justify-content:center;padding:20px}
-#gate .gbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 20px;width:100%;max-width:360px;box-shadow:0 6px 30px rgba(0,0,0,.08)}
-#gate h2{margin:0 0 4px;font-size:17px}
-#gate .gh{margin:0 0 14px;color:var(--muted);font-size:12.5px}
-#gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:16px;letter-spacing:.5px}
-#gate button{margin-top:10px;width:100%;padding:11px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font-size:14px;cursor:pointer}
-#gate .gerr{margin:8px 0 0;color:#b42318;font-size:12.5px;min-height:16px}
-</style></head><body><div id="gate"><div class="gbox"><h2>高考志愿预选与院校匹配工具</h2><p class="gh">内部测试版 · 仅限授权设备访问</p><input id="gcode" placeholder="授权链接见通知" autocomplete="off" autocapitalize="characters"><button id="gbtn">进入</button><p class="gerr" id="gerr"></p></div></div>
-<div class="wrap">
+</style></head><body><div class="wrap">
 <h1>高考志愿预选与院校匹配工具</h1>
 <p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。<br>艺术类（美术与设计、音乐声乐/器乐、舞蹈、表导、播音、书法）与体育类已接入：在「考生类别」切换，填文化总分＋专业分算综合分后看范围（本科 2055 组 ＋ 专科 363 组）。</p>
 <div class="card" id="selCard">
@@ -757,7 +749,8 @@ function drawSchool(){
       const hitE=ER.filter(r=>r[0].includes(mj)&&r[2]===want);
       if(hitE.length){
         const mp={};
-        hitE.forEach(r=>{ const k=r[0]+"|"+r[1]; (mp[k]=mp[k]||[]).push(r); });
+        const baseNa=r=>r[0].split("（")[0].split("(")[0].trim();
+        hitE.forEach(r=>{ const k=r[1]+"|"+baseNa(r); (mp[k]=mp[k]||[]).push(r); });
         let eh='<div style="background:#f8fafc;border:1px solid #e6e8eb;border-radius:6px;padding:6px 8px;margin:6px 0"><div class="ln"><span class="nm">「'+mj+'」专业最低分（2024—2025）</span><span class="lv">掌上高考</span></div>';
         Object.keys(mp).forEach(k=>{
           const rs=mp[k].slice().sort((a,b)=>b[3]-a[3]);
@@ -772,7 +765,7 @@ function drawSchool(){
         rh+='<div class="hint">该校在掌上高考没有「'+mj+'」2024—2025 年'+(sSide==="p"?"物理":"历史")+'类的专业级记录，看下面组级投档线。</div>';
       }
     } else {
-      rh+='<div class="hint">专业级历史明细只收了双一流及以上院校，这所只有组级投档线。</div>';
+      rh+='<div class="hint">这所还没有专业级历史明细（专业级只补了部分 985/211/双一流校，逐校补充中），看下面组级投档线。</div>';
     }
   }
   let list=rows, filtered=false;
@@ -824,20 +817,4 @@ applyMode();
 buildCombos(); fillSchools();
 applyMode(); render();
 
-/* 白名单门：Mac 用本地文件（file:// 直接可用）；公网链接只认带 k 令牌的授权链接 */
-const WL={};  // 令牌 -> 备注（手机号后四位）；发号时由维护者生成填入
-(function(){
-  const g=$("gate"), e=$("gerr");
-  if(location.protocol==="file:"){ g.style.display="none"; return; }
-  function ok(k){ return k && Object.prototype.hasOwnProperty.call(WL,k); }
-  let saved=""; try{ saved=localStorage.getItem("gk_tk")||""; }catch(_){}
-  if(ok(saved)){ g.style.display="none"; return; }
-  const m=(location.hash||"").match(/[#&]k=([A-Za-z0-9_-]+)/);
-  if(m && ok(m[1])){ try{ localStorage.setItem("gk_tk",m[1]); }catch(_){}; g.style.display="none"; return; }
-  g.style.display="flex";
-  e.textContent="当前设备未授权：仅限拿到授权链接的手机在微信/钉钉里打开。";
-  function tryIn(){ const k=($("gcode").value||"").trim(); if(ok(k)){ try{ localStorage.setItem("gk_tk",k); }catch(_){}; g.style.display="none"; } else { e.textContent="未授权。"; } }
-  $("gbtn").addEventListener("click", tryIn);
-  $("gcode").addEventListener("keydown", ev=>{ if(ev.key==="Enter") tryIn(); });
-})();
 </script></body></html>
