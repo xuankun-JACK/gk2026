@@ -88,7 +88,16 @@ select{min-width:0!important}
 .exptbl th,.exptbl td{border:1px solid #dfe4ea;padding:6px 8px;text-align:left;vertical-align:top}
 .exptbl th{background:#f1f3f6;font-weight:600}
 .exptbl tr.on td{background:#eef4ff;font-weight:600}
-</style></head><body><div class="wrap">
+
+#gate{position:fixed;inset:0;z-index:9999;background:#f7f8fa;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate .gbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 20px;width:100%;max-width:360px;box-shadow:0 6px 30px rgba(0,0,0,.08)}
+#gate h2{margin:0 0 4px;font-size:17px}
+#gate .gh{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+#gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:16px;letter-spacing:.5px}
+#gate button{margin-top:10px;width:100%;padding:11px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font-size:14px;cursor:pointer}
+#gate .gerr{margin:8px 0 0;color:#b42318;font-size:12.5px;min-height:16px}
+</style></head><body><div id="gate"><div class="gbox"><h2>高考志愿预选与院校匹配工具</h2><p class="gh">内部测试版 · 仅限授权用户使用</p><input id="gcode" placeholder="输入授权码" autocomplete="off" autocapitalize="characters"><button id="gbtn">进入</button><p class="gerr" id="gerr"></p></div></div>
+<div class="wrap">
 <h1>高考志愿预选与院校匹配工具</h1>
 <p class="sub">2026 年官方投档线：江苏 物理类 3674 个专业组、历史类 1420 个专业组。从上往下三步：省份与选科 → 学生情况（学校、全年级排名、当前总分）→ 排名预测（自动算出全省位次）→ 筛院校。<br>艺术类（美术与设计、音乐声乐/器乐、舞蹈、表导、播音、书法）与体育类已接入：在「考生类别」切换，填文化总分＋专业分算综合分后看范围（本科 2055 组 ＋ 专科 363 组）。</p>
 <div class="card" id="selCard">
@@ -190,6 +199,17 @@ select{min-width:0!important}
  </div>
  <p class="hint" id="qHint" style="margin:6px 0 0">输入高校名、专业关键词或两者一起，任一可留空。普通类按 2026 投档线＋组内专业查，艺体类按 2026 术科投档线查。</p>
  <div id="qRes" class="list" style="margin-top:8px"></div>
+</div>
+<div class="card" id="schCard">
+ <div class="ct">高校查询：学校基本情况 · 近三年录取 · 就业去向</div>
+ <div class="row">
+  <div style="flex:1 1 220px"><label>学校名称（写全称）</label><input type="text" id="sName" list="sList" placeholder="如 南京信息工程大学"></div>
+  <div style="flex:1 1 140px"><label>专业关键词（选填）</label><input type="text" id="sMaj" placeholder="如 大气科学 / 计算机"></div>
+  <div><button id="sBtn" style="padding:8px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-size:13px;cursor:pointer">查询</button></div>
+ </div>
+ <datalist id="sList"></datalist>
+ <p class="hint" id="sHint" style="margin:6px 0 0">输入校名（可加专业词）：出学校基本盘、2024—2026 江苏专业组投档线与位次、就业/深造数据。数据来自省考试院投档线（组级）＋逐分段位次＋本地院校库＋各校《就业质量年度报告》。</p>
+ <div id="sRes" class="list" style="margin-top:8px"></div>
 </div>
 <div class="card" id="explCard" style="background:#fafafa;border-color:#e5e7eb">
  <div class="ct">说明：换算基准怎么选、位次怎么算</div>
@@ -664,6 +684,100 @@ function runQuery(){
   out.sort((a,b)=>{ const an=a.t.indexOf("普通类")===0, bn=b.t.indexOf("普通类")===0; if(an!==bn) return an?-1:1; return b.s-a.s; });
   res.innerHTML = out.slice(0,CAP).map(o=>`<div class="item"><div class="ln"><span><span class="nm">${o.n}</span><span class="lv">${o.g}</span><span class="lv">${o.t}</span>${o.lv?`<span class="lv">${o.lv}</span>`:""}</span><span class="nu">${o.s} 分 ｜ ${o.w}</span></div><div class="mj2">${o.mj}</div></div>`).join("") || `<div class="hint">没有匹配（校名要与投档表一致，如「南京工业大学」；专业名要与组内专业一致，如「视觉传达设计」）。</div>`;
 }
+/* ===== 高校查询：基本情况 + 近三年录取 + 就业 ===== */
+let sYear=2026, sSide="p", sPick=null, gkqLoading=false, gkqWait=[];
+function loadGKQ(cb){
+  if(window.GKQ){ if(cb) cb(); return; }
+  if(cb) gkqWait.push(cb);
+  if(gkqLoading) return;
+  gkqLoading=true;
+  const sc=document.createElement("script");
+  sc.src="高校档案-江苏2023-2026.js";
+  sc.onload=()=>{ const f=gkqWait.splice(0); f.forEach(x=>x()); };
+  sc.onerror=()=>{ $("sHint").textContent="没找到同目录的「高校档案-江苏2023-2026.js」，请把它和本页放在同一文件夹再刷新。"; gkqLoading=false; };
+  document.head.appendChild(sc);
+}
+function fillSList(){
+  const dl=$("sList"); if(!dl||dl.dataset.f||!window.GKQ) return; dl.dataset.f=1;
+  dl.innerHTML=Object.keys(window.GKQ.hist).map(n=>'<option value="'+n+'">').join("");
+}
+function mm(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+function drawSchool(){
+  if(!window.GKQ) return;
+  const G=window.GKQ, q=$("sName").value.trim(), mj=$("sMaj").value.trim();
+  const res=$("sRes"), hint=$("sHint");
+  if(!q){ res.innerHTML=""; hint.textContent="输入校名（可加专业词）：出学校基本盘、2024—2026 江苏专业组投档线与位次、就业/深造数据。"; return; }
+  const all=Object.keys(G.hist);
+  let hit=all.filter(n=>n===q);
+  if(!hit.length) hit=all.filter(n=>n.includes(q));
+  if(!hit.length){ res.innerHTML='<div class="hint">没找到「'+q+'」。校名写全称，如「南京信息工程大学」。</div>'; return; }
+  const n=(sPick&&hit.includes(sPick))?sPick:hit[0];
+  let h="";
+  if(hit.length>1){
+    h+='<div class="hint" style="margin:0 0 4px">匹配到 '+hit.length+' 所，点一个看详情：</div><div class="row" style="gap:6px;margin:0 0 8px">'
+      +hit.slice(0,12).map(x=>'<button class="lv" data-alt="'+x+'" style="cursor:pointer;padding:3px 8px'+(x===n?';background:#1b1f24;color:#fff':'')+'">'+x+'</button>').join("")+'</div>';
+  }
+  const P=G.prof[n]||null, J=G.job[n]||null;
+  h+='<div class="item" style="border-left-color:#1d4ed8"><div class="ln"><span><span class="nm">'+n+'</span>';
+  if(P) h+='<span class="lv">'+P[0]+'·'+P[1]+'</span><span class="lv">'+P[2]+'</span>'+(P[3]?'<span class="lv">'+P[3]+'</span>':'')+'<span class="lv">'+P[4]+'</span>';
+  h+='</span></div>';
+  if(P){
+    const kv=[];
+    if(P[5]) kv.push("保研率 "+P[5]);
+    if(P[6]) kv.push("硕士点 "+P[6]+" 个");
+    if(P[7]) kv.push("博士点 "+P[7]+" 个");
+    if(P[8]) kv.push("建校 "+P[8]+" 年");
+    if(kv.length) h+='<div class="mj2">'+kv.join(" ｜ ")+'</div>';
+    if(P[9]) h+='<div class="mj2"><span class="k">国家特色专业：</span>'+P[9].split(";").map(x=>x.trim()).filter(x=>x&&x!=="-"&&x!=="0").slice(0,8).join("、")+'</div>';
+    if(P[11]) h+='<div class="mj2"><span class="k">简介：</span>'+P[11]+'</div>';
+    if(P[10]) h+='<div class="mj2"><span class="k">官网：</span><a href="'+P[10]+'" target="_blank" rel="noopener">'+P[10]+'</a></div>';
+  } else {
+    h+='<div class="mj2 grey">本地院校库未收录该校（多为近两年新设或更名），下面只有投档线。</div>';
+  }
+  h+='</div>';
+
+  h+='<div class="item"><div class="ln"><span class="nm">毕业去向</span></div>';
+  h+='<div class="mj2"><span class="k">保研率：</span>'+(P&&P[5]?P[5]:'—')+(J&&J[1]&&J[1]!=="—"?' ｜ <span class="k">深造率：</span>'+J[1]:'')+'</div>';
+  if(J) h+='<div class="mj2"><span class="k">就业率：</span>'+J[0]+(J[2]?'（'+J[2]+' 届）':'')+'</div>';
+  h+='<div class="mj2 grey">考研、考公、行业分布各校只在《毕业生就业质量年度报告》里披露；本地库只收到 985/211 部分校的就业率、深造率，其余学校暂无数据，需查该校就业质量报告。</div></div>';
+
+  const Y=G.hist[n]||{};
+  let rh='<div class="item"><div class="ln"><span class="nm">近三年录取（江苏 · 专业组投档线）</span></div>';
+  rh+='<div class="row" style="gap:6px;margin:6px 0 2px">'
+     +[2026,2025,2024].map(y=>'<button class="lv" data-sy="'+y+'" style="cursor:pointer;padding:3px 9px'+(y===sYear?';background:#1b1f24;color:#fff;border-color:#1b1f24':'')+'">'+y+' 年</button>').join("")
+     +'<span style="width:8px"></span>'
+     +[["p","物理类"],["h","历史类"]].map(a=>'<button class="lv" data-ss="'+a[0]+'" style="cursor:pointer;padding:3px 9px'+(a[0]===sSide?';background:#1b1f24;color:#fff;border-color:#1b1f24':'')+'">'+a[1]+'</button>').join("")
+     +'</div>';
+  const rows=(Y[String(sYear)]||{})[sSide]||[];
+  const zc=(sYear===2026&&window.ZC&&ZC[n]&&ZC[n][sSide])?ZC[n][sSide]:null;
+  let list=rows, filtered=false;
+  if(mj && zc){
+    const f=rows.filter(r=>(zc[r[0]]||[]).some(x=>x.includes(mj)));
+    if(f.length){ list=f; filtered=true; }
+  }
+  if(!list.length){
+    rh+='<div class="hint">该校 '+sYear+' 年'+(sSide==="p"?"物理":"历史")+'类没有投档记录（不招这个科类，或不在本科批）。</div>';
+  } else {
+    list.forEach(r=>{
+      const zg = zc ? (zc[r[0]]||[]) : null;
+      rh+='<div style="border-top:1px solid #eef0f3;padding:5px 0"><div class="ln"><span><span class="nm">'+r[0]+' 组</span><span class="lv">'+(r[1]||"")+'</span></span><span class="nu">'+r[2]+' 分 ｜ 位次 '+mm(r[3])+'</span></div>';
+      if(zg && zg.length) rh+='<div class="mj2"><span class="k">2026 组内专业（括号为计划数）：</span>'+zg.join("、")+'</div>';
+      rh+='</div>';
+    });
+    if(filtered) rh+='<div class="hint" style="margin-top:6px">已筛出 2026 年组内含「'+mj+'」的 '+list.length+' 个组。组号逐年会调整：2024、2025 年没有组内专业清单，只能按组号对照看。</div>';
+  }
+  rh+='<div class="hint" style="margin-top:6px">投档线：省考试院普通类本科批平行志愿投档线（组级）；位次：按当年逐分段统计表由投档分换算（同分取累计末位）。</div></div>';
+
+  res.innerHTML=h+rh;
+  res.querySelectorAll("[data-alt]").forEach(b=>b.addEventListener("click",()=>{ sPick=b.dataset.alt; $("sName").value=sPick; drawSchool(); }));
+  res.querySelectorAll("[data-sy]").forEach(b=>b.addEventListener("click",()=>{ sYear=+b.dataset.sy; drawSchool(); }));
+  res.querySelectorAll("[data-ss]").forEach(b=>b.addEventListener("click",()=>{ sSide=b.dataset.ss; drawSchool(); }));
+}
+function doSchoolQuery(){ const q=$("sName").value.trim(); if(!q){ drawSchool(); return; } loadGKQ(()=>{ fillSList(); drawSchool(); }); }
+$("sBtn").addEventListener("click", doSchoolQuery);
+$("sName").addEventListener("focus", ()=>{ loadGKQ(()=>{ fillSList(); if($("sName").value.trim()) drawSchool(); }); }, {once:true});
+$("sName").addEventListener("input", ()=>{ sPick=null; if(window.GKQ) drawSchool(); });
+$("sMaj").addEventListener("input", ()=>{ if(window.GKQ) drawSchool(); });
 seg("segMode", v=>{ mode=v; applyMode(); render(); });
 seg("segSide", v=>{ artSide=v; render(); });
 seg("segBatch", v=>{ artBatch=v; render(); });
@@ -684,4 +798,21 @@ applyMode();
 
 buildCombos(); fillSchools();
 applyMode(); render();
+
+/* 白名单门（前端门）：授权码哈希对应测试用户；加/减人改 WL 即可 */
+const WL={"dr8sd":"玄鲲","1gn2bf3":"测试用户1","1gn2bf0":"测试用户2","1gn2bf1":"测试用户3"};
+function wlHash(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h*33)^s.charCodeAt(i))>>>0; } return h.toString(36); }
+(function(){
+  const g=$("gate"), e=$("gerr");
+  let saved=""; try{ saved=localStorage.getItem("gk_wl")||""; }catch(_){}
+  if(saved && WL[saved]){ g.style.display="none"; }
+  function tryIn(){
+    const v=($("gcode").value||"").trim().toUpperCase();
+    const k=wlHash(v);
+    if(WL[k]){ try{ localStorage.setItem("gk_wl",k); }catch(_){}; g.style.display="none"; }
+    else { e.textContent="授权码不对，或未在测试名单里"; }
+  }
+  $("gbtn").addEventListener("click", tryIn);
+  $("gcode").addEventListener("keydown", ev=>{ if(ev.key==="Enter") tryIn(); });
+})();
 </script></body></html>
