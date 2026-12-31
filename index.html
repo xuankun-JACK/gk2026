@@ -781,12 +781,14 @@ function debQ(){ clearTimeout(tmrq); tmrq=setTimeout(runQuery, 300); }
 $("qName").addEventListener("input", debQ);
 $("qMaj").addEventListener("input", debQ);
 /* ===== 二次筛选：第一批结果按「孩子情况」再筛一遍（擅长科目/家长意愿/地区/特质/费用） ===== */
-let f2={subj:[],will:[],trait:[],scene:[],geo:"不限",cost:"不限",on:false};
+let f2={subj:[],will:[],trait:[],scene:[],geo:"不限",cost:"不限",home:"苏州市",on:false};
 let f2Meta=null;
 const F2_SUBJ=["数学","物理","化学","生物","语文","英语","政治","历史","地理","动手实操"];
 const F2_WILL=["考公考编","读研深造","早就业","掌握技能（语言/特定技术/专业资质）","当老师","学医","财经会计","军警","留在省内"];
 const F2_TRAIT=["爱钻研","动手强","爱打交道","能吃苦","求稳","逻辑强","会表达"];
 const F2_SCENE=["大城市","离家近","海滨"];
+const F2_HOME_LIST=["苏州市","无锡市","常州市","南京市","镇江市","扬州市","泰州市","南通市","盐城市","淮安市","宿迁市","徐州市","连云港市","上海市","嘉兴市","湖州市","杭州市","宁波市","绍兴市"];
+const F2_NEAR={"苏州市":["苏州市","无锡市","上海市","嘉兴市","南通市"],"无锡市":["无锡市","常州市","苏州市"],"常州市":["常州市","南京市","镇江市","无锡市"],"南京市":["南京市","镇江市","扬州市","常州市"],"镇江市":["镇江市","南京市","常州市","扬州市","泰州市"],"扬州市":["扬州市","南京市","镇江市","泰州市","淮安市"],"泰州市":["泰州市","扬州市","南通市","镇江市","盐城市"],"南通市":["南通市","苏州市","上海市","泰州市","盐城市"],"盐城市":["盐城市","南通市","泰州市","淮安市","连云港市"],"淮安市":["淮安市","宿迁市","盐城市","扬州市","连云港市"],"宿迁市":["宿迁市","徐州市","连云港市","淮安市"],"徐州市":["徐州市","宿迁市","连云港市"],"连云港市":["连云港市","徐州市","宿迁市","淮安市","盐城市"],"上海市":["上海市","苏州市","南通市","嘉兴市"],"嘉兴市":["嘉兴市","苏州市","上海市","杭州市","湖州市"],"湖州市":["湖州市","嘉兴市","杭州市"],"杭州市":["杭州市","嘉兴市","湖州市","绍兴市"],"宁波市":["宁波市","绍兴市"],"绍兴市":["绍兴市","杭州市","宁波市"]};
 const F2_GEO=["不限","江苏","长三角","省会","沿海","苏州2小时圈"];
 const F2_COST=["不限","公办常规（≤1万）","能接受民办（≤3万）","中外合作也看"];
 const F2_WS={"数学":{理学:3,工学:2,经济学:2,管理学:1},"物理":{工学:3,理学:2},"化学":{理学:2,工学:2,医学:2,农学:1},"生物":{医学:3,农学:2,理学:1},"语文":{文学:3,法学:1,教育学:1},"英语":{文学:3,经济学:1,管理学:1,法学:1},"政治":{法学:3,哲学:2,管理学:1,教育学:1},"历史":{历史学:4,法学:1,文学:1},"地理":{理学:2,工学:1,农学:1},"动手实操":{工学:3,医学:1}};
@@ -831,7 +833,7 @@ function f2Soft(r){
   f2.trait.forEach(s=>{ const v=bestOf(F2_WT[s]||{}); if(v){ sc+=v; why.push(s); } });
   f2.scene.forEach(s=>{
     if(s==="大城市"){ if(F2_BIG.includes(r.city)){ sc+=1; why.push(s); } }
-    else if(s==="离家近"){ if(r.pro==="江苏"||r.pro==="上海"){ sc+=1; why.push(s); } }
+    else if(s==="离家近"){ if((F2_NEAR[f2.home]||[]).includes(r.city)){ sc+=1; why.push(s); } }
     else if(s==="海滨"){ if(F2_SEA.includes(r.city)){ sc+=1; why.push(s); } }
   });
   return {sc, why};
@@ -847,7 +849,7 @@ function f2Desc(){
   if(f2.subj.length) a.push("擅长："+f2.subj.join("、"));
   if(f2.will.length) a.push("意愿："+f2.will.join("、"));
   if(f2.trait.length) a.push("特质："+f2.trait.join("、"));
-  if(f2.scene.length) a.push(f2.scene.join("、"));
+  if(f2.scene.length) a.push(f2.scene.join("、")+(f2.scene.includes("离家近")?"（家："+f2.home+"）":""));
   if(f2.geo!=="不限") a.push("地区："+f2.geo);
   if(f2.cost!=="不限") a.push("费用："+f2.cost);
   return a.join("｜")||"（未选条件）";
@@ -863,9 +865,10 @@ function f2Build(){
    `<div class="f2b"><div class="f2t">3 地理位置（单选，直接过滤）</div><div class="f2chips">${f2Chip("geo",F2_GEO)}</div></div>`+
    `<div class="f2b"><div class="f2t">4 孩子特质（可多选）</div><div class="f2chips">${f2Chip("trait",F2_TRAIT)}</div></div>`+
    `<div class="f2b"><div class="f2t">5 费用（单选，直接过滤：先按「中外合作办学／学分互认／联合培养」组排除高收费）</div><div class="f2chips">${f2Chip("cost",F2_COST)}</div></div>`+
-   `<div class="f2b"><div class="f2t">6 地理特征（可多选）</div><div class="f2chips">${f2Chip("scene",F2_SCENE)}</div></div>`+
+   `<div class="f2b"><div class="f2t">6 地理特征（可多选）</div><div style="margin:0 0 6px;font-size:12.5px;color:#374151">孩子的家在哪：<select id="f2home" style="font-size:12.5px;padding:3px 6px;border:1px solid #dfe3e8;border-radius:6px">${F2_HOME_LIST.map(x=>`<option value="${x}">${x}</option>`).join("")}</select> <span class="hint" id="f2homeNote"></span></div><div class="f2chips">${f2Chip("scene",F2_SCENE)}</div></div>`+
    `<div class="hint" style="margin-top:10px">软条件（擅长／意愿／特质／地理特征）只加分不淘汰，分高的排前面；硬条件（地理位置、费用）不满足的直接删掉。什么都不选就等于没筛。</div>`;
   b.dataset.done="1";
+  const hs=$("f2home"); if(hs){ hs.value=f2.home; hs.onchange=()=>{ f2.home=hs.value; f2Sync(); }; }
   b.querySelectorAll(".f2c").forEach(btn=>btn.onclick=()=>{
     const k2=btn.dataset.k, v=btn.dataset.v;
     if(k2==="geo") f2.geo = (f2.geo===v ? "不限" : v);
@@ -882,11 +885,12 @@ function f2Sync(){
   });
   const s=$("f2sum"); if(s) s.textContent = f2.on ? "已筛选："+f2Desc() : "";
   const c=$("f2cnt"); if(c) c.textContent = "第一批结果 "+(window._f2tot||0)+" 条";
+  const hn=$("f2homeNote"); if(hn) hn.textContent = "「离家近」按 " + f2.home + " 算（同城＋邻市）：" + (F2_NEAR[f2.home]||[]).join("、");
 }
 function f2Open(){ f2Build(); f2Sync(); const m=$("f2mask"); if(m) m.style.display="flex"; }
 function f2Close(){ const m=$("f2mask"); if(m) m.style.display="none"; }
 function f2Go(){ f2.on = (f2SoftCount()>0 || f2.geo!=="不限" || f2.cost!=="不限"); f2Close(); render(); }
-function f2Clear(){ f2={subj:[],will:[],trait:[],scene:[],geo:"不限",cost:"不限",on:false}; f2Sync(); render(); }
+function f2Clear(){ f2={subj:[],will:[],trait:[],scene:[],geo:"不限",cost:"不限",home:"苏州市",on:false}; f2Sync(); render(); }
 $("f2btn").onclick=f2Open;
 $("f2go").onclick=f2Go;
 $("f2rst").onclick=f2Clear;
